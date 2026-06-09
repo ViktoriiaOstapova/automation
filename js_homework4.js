@@ -42,20 +42,23 @@
 /*export const PI = 3.14159;
 
 export function add(a, b) {
-    // Ваш код тут:
+     return a + b;
 }
 export function subtract(a, b) {
-    // Ваш код тут:
+     return a - b;
 }
 export function multiply(a, b) {
-    // Ваш код тут:
+    return a * b;
 }*/
 
 // task1.js:
 /*import { add as sum, multiply as mult } from './mathUtils.js';
 import * as Math from './mathUtils.js';
 
-// Ваш код тут:*/
+console.log(sum(5, 3)); // 8
+console.log(mult(5, 3)); // 15
+console.log(Math.PI); // 3.14159
+console.log(Math.subtract(10, 4));
 
 
 // ============================================================
@@ -87,27 +90,33 @@ import * as Math from './mathUtils.js';
 
 // utils/strings.js:
 /*export function capitalize(str) {
-    // Ваш код тут:
+    return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
 }
+
 export function truncate(str, n) {
-    // Ваш код тут:
+    if (str.length > n) {
+    return str.slice(0, n) + '...';
 }*/
 
 // utils/numbers.js:
 /*export function clamp(val, min, max) {
-    // Ваш код тут:
+    return Math.min(Math.max(val, min), max);
 }
 export function randomInt(min, max) {
-    // Ваш код тут:
+    return Math.floor(Math.random() * (max - min + 1)) + min;
 }*/
 
 // utils/index.js:
 /*export { capitalize, truncate } from './strings.js';
-// Ваш код тут (numbers):*/
+export { clamp, randomInt } from './numbers.js';*/
 
 // task2.js:
 /*import { capitalize, truncate, clamp, randomInt } from './utils/index.js';
-// Ваш код тут:*/
+
+console.log(capitalize('hello world'));
+console.log(truncate('Довгий текст', 6));
+console.log(clamp(150, 0, 100));
+console.log(randomInt(1, 10));
 
 
 // ============================================================
@@ -144,7 +153,12 @@ export function randomInt(min, max) {
     subtract: (a, b) => a - b,
     multiply: (a, b) => a * b,
     divide:   (a, b) => {
-        // Ваш код тут:
+                if (b === 0) {
+
+            throw new Error("Ділення на нуль");
+        }
+        
+        return a / b;
     }
 };
 
@@ -153,7 +167,24 @@ export default calculator;*/
 // task3.js:
 /*async function calculate(a, b) {
     console.log("Завантаження калькулятора...");
-    // Ваш код тут (динамічний import):
+    try {
+        const module = await import("./calculator.js");
+
+        const calculator = module.default;
+
+        // перевірка ділення
+        const divideResult = calculator.divide(a, b);
+
+        console.log(`${a} + ${b} = ${calculator.add(a, b)}`);
+        console.log(`${a} - ${b} = ${calculator.subtract(a, b)}`);
+        console.log(`${a} * ${b} = ${calculator.multiply(a, b)}`);
+        console.log(`${a} / ${b} = ${divideResult.toFixed(2)}`);
+
+    } catch (error) {
+        console.log(`Помилка: ${error.message}`);
+    }
+
+    console.log("---");
 }
 
 calculate(10, 3);
@@ -168,17 +199,21 @@ calculate(10, 0);*/
 // ============================================================
 // Завдання 4
 // ============================================================
-/**
- Поясни у вигляді коментаря — в якому порядку виведуться рядки і чому.
- Потім запусти і перевір.
 
- Порядок: ?
- */
+ //Поясни у вигляді коментаря — в якому порядку виведуться рядки і чому.
+ //Потім запусти і перевір.
 
-/*console.log("1");
-setTimeout(function() { console.log("2"); }, 0);
-Promise.resolve().then(function() { console.log("3"); });
-console.log("4");*/
+ //Порядок: 
+ //1. console.log("1"); виконується одразу, це синхронний код - виводить значення "1"
+ //2. console.log("4") виконується одразу, це синхронний код - виводить значення "4" 
+ //3. Promise.resolve().then(...) потрапляє в Microtask Queue, виконається після синхронного коду - вивиодить значення "3"
+ //4. setTimeout(...); потрапляє в Callback Queue, виконається після синхронного коду та Microtask Queue  - виводить значення "2"
+ //так як Microtask Queue (Promise) має вищий пріоритет ніж Callback Queue (setTimeout), "3" виведеться раніше за "2".
+
+//console.log("1");
+//setTimeout(function() { console.log("2"); }, 0);
+//Promise.resolve().then(function() { console.log("3"); });
+//console.log("4");
 
 // Ваш коментар (порядок та причина):
 //
@@ -206,15 +241,25 @@ console.log("4");*/
  Кінець
  */
 
-/*function delay(ms) {
-    // Ваш код тут:
+/**function delay(ms) {
+      return new Promise(function(resolve) {
+        setTimeout(resolve, ms);
+    });
 }
 
 async function run() {
-    // Ваш код тут:
+   console.log("Початок");
+
+    await delay(1000);
+    console.log("Крок 1");
+
+    await delay(500);
+    console.log("Крок 2");
+
+    console.log("Кінець");
 }
 
-run();*/
+run(); /*
 
 
 // ============================================================
@@ -228,8 +273,8 @@ run();*/
  getUser(1)  => "Користувач: Іван"
  getUser(99) => "Помилка: Користувача не знайдено"
  */
-
-/*function fetchUser(id) {
+/**
+function fetchUser(id) {
     return new Promise(function(resolve, reject) {
         setTimeout(function() {
             if (id === 1) resolve({ id: 1, name: "Іван" });
@@ -242,11 +287,18 @@ run();*/
 // fetchUser(1).then(u => console.log(u.name)).catch(e => console.log(e.message));
 
 async function getUser(id) {
-    // Ваш код тут:
+    try {
+        const user = await fetchUser(id);
+
+        console.log(`Користувач: ${user.name}`);
+
+    } catch (error) {
+        console.log(`Помилка: ${error.message}`);
+    }
 }
 
 getUser(1);
-getUser(99);*/
+getUser(99)
 
 
 // ============================================================
@@ -260,14 +312,23 @@ getUser(99);*/
  ["Користувачі", "Товари", "Замовлення"]
  Час: ~1000мс (не 2400мс!)
  */
-
-/*function getUsers()    { return new Promise(r => setTimeout(() => r("Користувачі"), 1000)); }
+/**
+function getUsers()    { return new Promise(r => setTimeout(() => r("Користувачі"), 1000)); }
 function getProducts() { return new Promise(r => setTimeout(() => r("Товари"),       800));  }
 function getOrders()   { return new Promise(r => setTimeout(() => r("Замовлення"),   600));  }
 
 async function loadAll() {
     var start = Date.now();
     // Ваш код тут:
+
+     const results = await Promise.all([
+        getUsers(),
+        getProducts(),
+        getOrders()
+    ]);
+    console.log(results);
+
+
 
     console.log("Час:", Date.now() - start, "мс");
 }
@@ -288,12 +349,23 @@ loadAll();*/
  withTimeout(повільний, 500)  => "Timeout!"
  withTimeout(швидкий,  2000)  => "Швидкі дані"
  */
-
-/*var slowRequest = new Promise(r => setTimeout(() => r("Повільні дані"), 1500));
+/**
+var slowRequest = new Promise(r => setTimeout(() => r("Повільні дані"), 1500));
 var fastRequest  = new Promise(r => setTimeout(() => r("Швидкі дані"),   300));
 
 function withTimeout(promise, ms) {
     // Ваш код тут:
+
+    const timeoutPromise = new Promise((resolve, reject) => {
+        setTimeout(() => {
+            reject(new Error("Timeout!"));
+        }, ms);
+    });
+
+     return Promise.race([
+        promise,
+        timeoutPromise
+    ]);
 }
 
 withTimeout(slowRequest, 500)
@@ -302,7 +374,7 @@ withTimeout(slowRequest, 500)
 
 withTimeout(fastRequest, 2000)
     .then(r  => console.log(r))
-    .catch(e => console.log(e.message));*/
+    .catch(e => console.log(e.message));
 
 
 // ============================================================
@@ -319,8 +391,8 @@ withTimeout(fastRequest, 2000)
  Спроба 3... успіх!
  Результат: "Дані отримано"
  */
-
-/*var attempt = 0;
+/**
+var attempt = 0;
 function unstable() {
     attempt++;
     console.log(`Спроба ${attempt}...`);
@@ -334,11 +406,31 @@ function unstable() {
 
 async function retryRequest(fn, retries) {
     // Ваш код тут:
+    for (let i = 1; i <= retries; i++) {
+
+    try {
+
+        const result = await fn();
+
+        console.log("успіх!");
+
+        return result;
+
+    } catch (error) {
+
+        console.log(error.message);
+
+        if (i === retries) {
+            throw new Error("Всі спроби вичерпано");
+        }
+
+    }
+}
 }
 
 retryRequest(unstable, 5)
     .then(r  => console.log("Результат:", r))
-    .catch(e => console.log("Помилка:", e.message));*/
+    .catch(e => console.log("Помилка:", e.message));
 
 
 // ============================================================
@@ -363,13 +455,27 @@ retryRequest(unstable, 5)
  Всі дані: [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }, { id: 5 }]
  */
 
-/*function fetchItem(id) {
+function fetchItem(id) {
     return new Promise(r => setTimeout(() => r({ id, data: `item_${id}` }), 400));
 }
 
 async function batchRequests(ids, batchSize) {
     // Ваш код тут:
+    const results = [];
+for (let i = 0; i < ids.length; i += batchSize) {
+      const batch = ids.slice(i, i + batchSize);
+
+    console.log("Пакет:", batch);
+
+    const batchResults = await Promise.all(
+        batch.map(id => fetchItem(id))
+    );
+
+    results.push(...batchResults);
+}
+
+return results;
 }
 
 batchRequests([1, 2, 3, 4, 5], 2)
-    .then(results => console.log("Всі дані:", results));*/
+    .then(results => console.log("Всі дані:", results));
